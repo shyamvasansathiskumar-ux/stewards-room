@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-21",
+ "generated": "2026-12-14",
  "index": {
   "about": "Counts from the FIA's decision-document pages for the 2025 and 2026 Formula 1 seasons, listed on 21 Oct 2026 (2026 up to the Singapore Grand Prix, 11 Oct). Counted by the first word of each title, so 'infringement' also includes deleted-lap-time notices.",
   "seasons": {
@@ -9,7 +9,9 @@
     "summons": 156,
     "decision": 102,
     "infringement": 238,
-    "corrected": 13
+    "corrected": 13,
+    "listed_on": "2026-10-21",
+    "latest_document": null
    },
    "2026": {
     "events": 17,
@@ -17,7 +19,9 @@
     "summons": 147,
     "decision": 89,
     "infringement": 320,
-    "corrected": 4
+    "corrected": 4,
+    "listed_on": "2026-10-21",
+    "latest_document": "2026-10-11"
    }
   },
   "notes": [
@@ -517,6 +521,7 @@
   }
  ],
  "register": null,
+ "timing": {},
  "parser_score": {
   "checks": 70,
   "passed": 70,

@@ -29,13 +29,14 @@ On the site you can:
 | `sr/consistency.py` | Outcomes per article per season, the usual outcome, and every departure, marked explained / not explained / can't tell. |
 | `sr/fetch.py` | Lists and downloads documents from https://www.fia.com only (redirects included), one request every 1.5 s, cached by URL hash. One bad document is skipped, not fatal. |
 | `docs/interact.js` | The interactive parts of the site: the clock simulator, the incident game and the searchable register. Reads only `report.json`; all text is set as text, and links must point at fia.com. |
+| `sr/timing.py` | From summons to decision: pairs each summons with the first decision for the same car at the same event, by the FIA's "Published on" times (publication, not hearing times). Gaps over 48 hours aren't counted. |
 | `sr/build.py` | Builds `docs/report.json`. Merges re-issued copies of one decision (same event and document number), dates each decision from the document itself, and scores the parser's structured fields on the hand-checked set. |
 
 ## Run it
 
 ```bash
-bash scripts/test.sh             # 44 tests; the PDF test needs pdftotext (brew install poppler)
-bash scripts/update.sh 2026      # fetch the season from fia.com, read decisions, rebuild the data
+bash scripts/test.sh             # 49 tests; the PDF test needs pdftotext (brew install poppler)
+bash scripts/update.sh           # fetch 2025 and 2026 from fia.com, read decisions, rebuild, test (20-30 min the first time)
 python3 -m http.server -d docs   # view the site at http://localhost:8000
 ```
 
@@ -43,17 +44,16 @@ Python 3.10+, standard library only.
 
 ## Limits
 
-- 14 hand-checked decisions so far; every group is a small sample.
+- 14 hand-checked decisions so far; every group is a small sample. The data was listed on 21 Oct 2026 (2026 to the Singapore GP) and the site says so until the next fetch.
 - Only short Reason excerpts are stored, so many differences are "can't tell".
 - Time, grid places and points aren't one currency. Outcomes are shown as printed.
 - An LLM is not used. If one is added for odd layouts, it must quote its source span, and it is scored against the hand-checked set before it's trusted.
 
 ## Next
 
-1. Run `update.sh` for 2025 and 2026 (about 450 decision PDFs).
+1. Run `bash scripts/update.sh` for 2025 and 2026 (about 450 decision PDFs). The site then recounts the seasons, says when they were listed, and shows summons-to-decision times on its own.
 2. Hand-check 50 decisions as the full gold set.
 3. Track each driver's complete 12-month history, so every printed total can be reconciled.
-4. Add summons-to-decision timing: how long from incident to verdict.
 
 Data: FIA decision documents (fia.com). Not affiliated with or endorsed by the FIA, Formula 1 or any team. Formula 1 and F1 are trademarks of Formula One Licensing B.V. Non-commercial.
 

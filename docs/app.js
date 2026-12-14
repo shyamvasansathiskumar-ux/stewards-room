@@ -64,6 +64,8 @@
     $("ledger").replaceChildren(...rows);
   }
 
+  const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")} min` : `${Math.round(m)} min`);
+
   function index(r) {
     const s = r.index.seasons, total = Object.values(s).reduce((n, v) => n + v.documents, 0);
     $("docCount").textContent = String(total);
@@ -73,8 +75,16 @@
     $("idx").replaceChildren(...Object.entries(s).map(([y, v]) => {
       const dl = el("dl");
       for (const k of Object.keys(label)) dl.append(el("dt", { text: label[k] }), el("dd", { text: fmt(v[k]) }));
-      return el("div", { class: "card" }, el("h3", { class: "h3", text: y + (y === "2026" ? ", to 11 Oct" : "") }), dl);
+      const upTo = v.latest_document && v.latest_document < `${y}-12-01` ? `, to ${day(v.latest_document)}` : "";
+      return el("div", { class: "card" }, el("h3", { class: "h3", text: y + upTo }), dl);
     }));
+    const listed = Object.values(s).map((v) => v.listed_on).filter(Boolean).sort().pop();
+    if (listed) $("metaDocs").textContent += ` · listed ${day(listed)}`;
+    const t = r.timing || {};
+    const timed = Object.entries(t).filter(([, v]) => v.matched);
+    $("timing").hidden = !timed.length;
+    $("timing").replaceChildren(...timed.map(([y, v]) => el("li", { text:
+      `${y}: ${v.matched} of ${v.summons} summonses matched to a decision; half were published within ${hm(v.median_min)}, nine in ten within ${hm(v.p90_min)}.` })));
     $("notes").replaceChildren(...r.index.notes.map((n) => el("li", { text: n })));
     $("score").textContent = `On the hand-checked set it reads ${r.parser_score.passed} of ${r.parser_score.checks} structured fields right.`;
   }

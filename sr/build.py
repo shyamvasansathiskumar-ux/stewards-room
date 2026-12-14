@@ -21,10 +21,10 @@ import json
 import os
 from datetime import date, datetime, timezone
 
-from . import consistency
+from . import consistency, timing
 from .decision import Decision, Penalty, Quote, parse
 from .points import Award, Clock
-from .titles import family
+from .titles import parse_title, family
 
 FIELDS = ["driver", "competitor", "time", "session", "fact", "infringement", "decision", "reason"]
 LABEL = {"driver": "No / Driver", "competitor": "Competitor", "time": "Time", "session": "Session",
@@ -96,6 +96,48 @@ def load(root="data"):
     return recs, score
 
 
+def refresh_index_summary(summary: dict, root: str = "data") -> dict:
+    """Recount the seasons from data/index-<season>.jsonl when a fetch has written them.
+
+    The hand-made data/index-summary.json is kept for its notes and for seasons with no
+    index file. Each recounted season also says when it was listed and the date of its
+    newest document, so the site can say how fresh its data is instead of hard-coding it.
+    """
+    import re
+    from .timing import published_at
+    seasons = dict(summary.get("seasons", {}))
+    fresh = []
+    for path in sorted(glob.glob(os.path.join(root, "index-*.jsonl"))):
+        m = re.search(r"index-(\d{4})\.jsonl$", path)
+        if not m:
+            continue
+        with open(path, encoding="utf-8") as f:
+            docs = [json.loads(line) for line in f if line.strip()]
+        if not docs:
+            continue
+        kinds = [parse_title(d.get("title", "")) for d in docs]
+        dates = [t for t in (published_at(d.get("published", "")) for d in docs) if t]
+        listed = max((d.get("listed_on", "") for d in docs), default="") or \
+            datetime.fromtimestamp(os.path.getmtime(path), timezone.utc).date().isoformat()
+        seasons[m.group(1)] = {
+            "events": len({d.get("event") for d in docs}),
+            "documents": len(docs),
+            "summons": sum(t.kind == "summons" for t in kinds),
+            "decision": sum(t.kind == "decision" for t in kinds),
+            "infringement": sum(t.kind == "infringement" for t in kinds),
+            "corrected": sum(t.corrected for t in kinds),
+            "listed_on": listed,
+            "latest_document": max(dates).date().isoformat() if dates else None,
+        }
+        fresh.append(m.group(1))
+    out = dict(summary)
+    out["seasons"] = seasons
+    if fresh:
+        out["about"] = ("Counts from the FIA's decision-document pages, recounted from the fetched index "
+                        "for " + ", ".join(fresh) + ". Counted from each title's document kind.")
+    return out
+
+
 def _published(p: str):
     """'07.12.25 16:48' -> '2025-12-07'; anything else -> None (never a guessed date)."""
     import re
@@ -120,6 +162,7 @@ def build(root="data", out="docs/report.json", today: date | None = None):
                             order=r.get("doc") or 0))
     with open(os.path.join(root, "index-summary.json"), encoding="utf-8") as f:
         index_summary = json.load(f)
+    index_summary = refresh_index_summary(index_summary, root)
     checks = [v for s in score for v in s["ok"].values()]
     reg_path = os.path.join(root, "register.jsonl")
     register_head = None
@@ -152,6 +195,7 @@ def build(root="data", out="docs/report.json", today: date | None = None):
                         "source": a.source} for a in clock.awards
                        if a.stated_total is not None and clock.total(a.driver, a.on) == a.stated_total],
         "register": register_head,
+        "timing": timing.from_index_files(root),
         "parser_score": {"checks": len(checks), "passed": sum(checks), "documents": len(score),
                          "failures": [{"url": s["url"], "field": k} for s in score
                                       for k, v in s["ok"].items() if not v]},

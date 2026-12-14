@@ -396,3 +396,57 @@ class Build(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SummonsTiming(unittest.TestCase):
+    """README 'Next' item 4: from summons to decision, by the FIA's published times."""
+
+    DOCS = [
+        {"event": "2026 Test GP", "title": "Doc 30 - Summons - Car 77 - Alleged causing a collision", "published": "10.10.26 15:02", "url": "https://www.fia.com/a.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 31 - Summons - Car 4 - Alleged impeding", "published": "10.10.26 15:10", "url": "https://www.fia.com/b.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 35 - Infringement - Car 4 - Impeding Car 16", "published": "10.10.26 15:40", "url": "https://www.fia.com/c.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 38 - Infringement - Car 77 - Causing a collision with Car 23", "published": "10.10.26 17:32", "url": "https://www.fia.com/d.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 12 - Infringement - Car 9 - Track limits", "published": "09.10.26 11:00", "url": "https://www.fia.com/e.pdf"},
+        {"event": "2026 Other GP", "title": "Doc 5 - Summons - Car 77 - Alleged unsafe release", "published": "01.11.26 10:00", "url": "https://www.fia.com/f.pdf"},
+        {"event": "2026 Other GP", "title": "Doc 9 - Decision - Car 77 - Unsafe release", "published": "04.11.26 10:00", "url": "https://www.fia.com/g.pdf"},
+    ]
+
+    def test_pairs_by_event_and_car(self):
+        from sr.timing import pairs
+        ps = {(p["event"], p["car"]): p["minutes"] for p in pairs(self.DOCS)}
+        self.assertEqual(ps[("2026 Test GP", 77)], 150)
+        self.assertEqual(ps[("2026 Test GP", 4)], 30)
+
+    def test_far_apart_documents_are_not_a_pair(self):
+        from sr.timing import pairs
+        self.assertNotIn(("2026 Other GP", 77), {(p["event"], p["car"]) for p in pairs(self.DOCS)})
+
+    def test_summary(self):
+        from sr.timing import summary
+        s = summary(self.DOCS)
+        self.assertEqual((s["summons"], s["matched"]), (3, 2))
+        self.assertEqual(s["median_min"], 90)
+        self.assertEqual(s["longest"][0]["car"], 77)
+
+    def test_unreadable_times_are_skipped_not_guessed(self):
+        from sr.timing import published_at, summary
+        self.assertIsNone(published_at("Published on 10/10/2026"))
+        self.assertEqual(summary([dict(d, published="") for d in self.DOCS])["matched"], 0)
+
+    def test_build_recounts_seasons_from_a_fetched_index(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for f in ("gold.json", "index-summary.json"):
+                shutil.copy(os.path.join(ROOT, "data", f), tmp)
+            with open(os.path.join(tmp, "index-2026.jsonl"), "w", encoding="utf-8") as f:
+                for d in self.DOCS:
+                    f.write(json.dumps(dict(d, season=2026, listed_on="2026-12-08")) + "\n")
+            r = build(root=tmp, out=os.path.join(tmp, "report.json"), today=date(2026, 12, 8))
+            s = r["index"]["seasons"]["2026"]
+            self.assertEqual((s["documents"], s["summons"], s["events"]), (7, 3, 2))
+            self.assertEqual(s["listed_on"], "2026-12-08")
+            self.assertEqual(s["latest_document"], "2026-11-04")
+            self.assertEqual(r["index"]["seasons"]["2025"]["documents"], 1366)   # untouched season kept
+            self.assertEqual(r["timing"]["2026"]["matched"], 2)
+        finally:
+            shutil.rmtree(tmp)

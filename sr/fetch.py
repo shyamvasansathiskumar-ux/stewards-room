@@ -145,6 +145,9 @@ def main(argv=None):
     os.makedirs(os.path.join(a.data, "pdf"), exist_ok=True)
 
     docs = index(a.season)
+    listed = time.strftime("%Y-%m-%d", time.gmtime())
+    for d in docs:
+        d["listed_on"] = listed
     with open(os.path.join(a.data, f"index-{a.season}.jsonl"), "w", encoding="utf-8") as f:
         for d in docs:
             f.write(json.dumps(d, ensure_ascii=False) + "\n")
