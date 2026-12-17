@@ -53,7 +53,7 @@ Python 3.10+, standard library only.
 
 ## Next
 
-1. Run `bash scripts/update.sh` for 2025 and 2026 (about 450 decision PDFs). The site then recounts the seasons, says when they were listed, and shows summons-to-decision times on its own.
+1. The full 2025 and 2026 fetch (about 450 decision PDFs). This now runs on GitHub every Monday (`.github/workflows/update.yml`), or on demand from the Actions tab; `bash scripts/update.sh` does the same on your own computer. The site then recounts the seasons, says when they were listed, and shows summons-to-decision times on its own.
 2. Hand-check 50 decisions as the full gold set.
 3. Track each driver's complete 12-month history, so every printed total can be reconciled.
 

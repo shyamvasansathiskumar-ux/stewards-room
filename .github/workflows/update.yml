@@ -1,0 +1,52 @@
+name: update
+# Every Monday, after the race weekend, fetch any new FIA decision documents,
+# read them, rebuild the site data, run the tests, and commit if anything changed.
+# Runs on GitHub's servers, so it doesn't depend on any one computer reaching fia.com.
+# Polite: sr.fetch waits 1.5 s between requests, and PDFs are cached between runs.
+on:
+  schedule:
+    - cron: "30 3 * * 1"   # 09:00 IST Monday
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons to fetch, space-separated (blank = 2025 2026)"
+        required: false
+permissions:
+  contents: write   # only to commit the rebuilt data
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Restore the PDF cache from the last run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            data/pdf
+            data/text
+            data/register.jsonl
+            data/index-*.jsonl
+            data/decisions-*.jsonl
+          key: fia-${{ github.run_id }}
+          restore-keys: fia-
+      - name: Fetch, read, rebuild, test
+        run: bash scripts/update.sh ${{ github.event.inputs.seasons }}
+      - name: Commit if the register changed
+        run: |
+          if git diff --quiet -I '"generated"' -- docs data; then
+            echo "Nothing new from the FIA."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs data
+          git commit -m "Register: new FIA decisions ($(date -u +%F))"
+          git push
