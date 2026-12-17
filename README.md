@@ -1,5 +1,7 @@
 # Stewards' Room
 
+[![tests](https://github.com/shyamvasansathiskumar-ux/stewards-room/actions/workflows/tests.yml/badge.svg)](https://github.com/shyamvasansathiskumar-ux/stewards-room/actions/workflows/tests.yml)
+
 **Same offence, same penalty?** An open register of Formula 1 stewards' decisions. It reads the FIA's decision documents, quotes every field back to the PDF it came from, runs each driver's penalty-points clock, and lines up decisions made under the same rule so anyone can compare them.
 
 It never says a decision was wrong. It shows decisions side by side, measures what can be counted, and says plainly what it can't tell.
