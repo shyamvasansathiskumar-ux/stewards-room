@@ -193,6 +193,21 @@
     show();
   }
 
+  // The FIA's Penalty Guidelines next to the decision. Never a verdict: the guidelines have no regulatory value.
+  function guideRow(g, season) {
+    if (!g || !g.row) return null;
+    const src = (window.SR_DATA && window.SR_DATA.guidelines && window.SR_DATA.guidelines.sources[String(season)]) || {};
+    const printed = g.variant_printed || g.printed;
+    let rel = g.relation;
+    if (g.variant) rel += ` (the guideline's "${g.variant.replace(/-/g, " ")}" case)`;
+    if (g.explained === true) rel += "; the Reason says why";
+    if (g.explained === false) rel += "; the Reason doesn't say why";
+    if (g.note) rel += `; ${g.note}`;
+    if (!g.row_certain) rel += ". The article covers several offences; this row was the closest match";
+    const text = `${g.offence} (${season} guidelines${src.version ? `, ${src.version}` : ""}, page ${g.page}): ${printed ? `“${printed}”` : "no wording for this session"}${g.points_printed ? `; penalty points ${g.points_printed}` : ""}. This decision: ${rel}.`;
+    return el("div", {}, el("dt", { text: "FIA guideline" }), el("dd", { class: "plain", text }));
+  }
+
   // ------------------------------------------------------------------- register
   function register(r) {
     const ALL = r.decisions;
@@ -220,6 +235,7 @@
           row("Decision", d.decision),
           row("Reason (excerpt)", d.reason),
           row("Penalty points", d.points ? `${d.points}${d.stated_total != null ? ` (FIA printed total: ${d.stated_total})` : ""}` : "None", true),
+          guideRow(d.guideline, d.season),
           d.problems && d.problems.length ? row("Flagged by the parser", d.problems.join("; "), true) : null),
         pdf(d.url, "Open the FIA document ↗")));
     }

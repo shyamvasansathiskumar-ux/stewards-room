@@ -450,3 +450,98 @@ class SummonsTiming(unittest.TestCase):
             self.assertEqual(r["timing"]["2026"]["matched"], 2)
         finally:
             shutil.rmtree(tmp)
+
+
+class Guidelines(unittest.TestCase):
+    """Each decision next to the FIA's Penalty Guidelines (sr/guidelines.py, data/guidelines.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from sr import guidelines
+        from sr.decision import Decision, Penalty
+        cls.g, cls.D, cls.P = guidelines, Decision, Penalty
+        cls.data = guidelines.load(os.path.join(ROOT, "data"))
+
+    def cmp(self, pens, article="L-IV-2d", season=2026, session="Race", text="Car 4 collided with Car 81", reason="", points=0):
+        d = self.D(penalties=pens, points=points)
+        return self.g.compare(d, article, season, session, text, reason, self.data)
+
+    def test_data_is_complete_and_sourced(self):
+        kinds = {"time", "drive_through", "stop_go", "grid", "grid_if_dnf", "grid_any", "reprimand", "warning",
+                 "none", "lap_time_deleted"}
+        for s, src in self.data["seasons"].items():
+            self.assertTrue(src["url"].startswith("https://www.fia.com/"), s)
+        for row in self.data["rows"]:
+            self.assertTrue(row["page"] >= 1 and row["seasons"], row["id"])
+            for s in row["seasons"]:
+                self.assertIn(str(s), self.data["seasons"], row["id"])
+            blocks = [row.get(k) for k in ("race", "practice", "qualifying")]
+            blocks += [v.get(k) for v in row.get("variants", []) for k in ("race", "practice", "qualifying")]
+            for b in filter(None, blocks):
+                self.assertTrue(b["printed"], row["id"])
+                opts = b["options"] if isinstance(b["options"], list) else [o for v in b["options"].values() for o in v]
+                for o in opts:
+                    self.assertIn(o["kind"], kinds, row["id"])
+
+    def test_baseline_lighter_heavier(self):
+        P = self.P
+        self.assertEqual(self.cmp([P("time", seconds=10)])["relation"], "at the baseline")
+        r = self.cmp([P("time", seconds=5)], reason="a 5 second penalty given the mitigating circumstances")
+        self.assertEqual((r["relation"], r["explained"]), ("lighter than the baseline", True))
+        r = self.cmp([P("time", seconds=5)], reason="Car 4 was wholly to blame.")
+        self.assertEqual((r["relation"], r["explained"]), ("lighter than the baseline", False))
+        self.assertEqual(self.cmp([P("drive_through")])["relation"], "heavier than the baseline")
+
+    def test_converted_and_grid_for_a_retired_driver(self):
+        P = self.P
+        r = self.cmp([P("grid", places=5, converted_from="10 second time penalty")])
+        self.assertEqual(r["relation"], "at the baseline")
+        r = self.cmp([P("grid", places=3)], season=2025)
+        self.assertEqual(r["relation"], "within the guideline")
+        self.assertIn("did not finish", r["note"])
+
+    def test_variants_widen_what_is_listed(self):
+        P = self.P
+        r = self.cmp([P("reprimand")])
+        self.assertEqual((r["variant"], r["relation"]), ("no-consequence", "lighter than the baseline"))
+        r = self.cmp([P("time", seconds=45)])
+        self.assertEqual(r["variant"], "deliberate")
+        self.assertEqual(self.cmp([P("disqualified")])["relation"], "not one of the listed options")   # "any time penalty exceeding 30 seconds" has no top
+
+    def test_no_penalty_is_not_judged(self):
+        P = self.P
+        for pens in ([P("none")], [P("nfa")]):
+            r = self.cmp(pens)
+            self.assertEqual(r["relation"], "no penalty given")
+            self.assertIsNone(r["explained"])
+
+    def test_one_article_several_offences(self):
+        P = self.P
+        r = self.cmp([P("warning")], article="L-IV-2b", session="Free Practice 1",
+                     text="The driver of Car 55 was preparing his brakes when on the racing line")
+        self.assertEqual((r["row"], r["relation"], r["row_certain"]), ("impeding", "at the baseline", True))
+        r = self.cmp([P("time", seconds=10)], article="L-IV-2b", text="Car 1 forced Car 4 off the track at Turn 4")
+        self.assertEqual((r["row"], r["relation"]), ("forcing-off", "at the baseline"))
+        r = self.cmp([P("time", seconds=10)], article="L-IV-2b", text="Incident involving cars 1 and 4")
+        self.assertFalse(r["row_certain"])
+        r = self.cmp([P("time", seconds=5)], article="L-IV-2e", text="Car 55 moved under braking and made contact")
+        self.assertEqual((r["row"], r["relation"]), ("braking-zone", "within the guideline"))
+
+    def test_sessions_and_seasons(self):
+        P = self.P
+        self.assertEqual(self.g.session_kind("Sprint Qualifying"), "qualifying")
+        self.assertEqual(self.g.session_kind("Sprint"), "race")
+        self.assertEqual(self.g.session_kind("Free Practice 2"), "practice")
+        r = self.cmp([P("warning")], article="L-IV-2b", season=2025, session="Free Practice 1", text="impeding on the racing line")
+        self.assertEqual(r["relation"], "no matching guideline row")   # 2025 lists no practice penalty for impeding
+        r = self.cmp([P("grid", places=5)], article="L-IV-2b", session="Qualifying", text="impeded Car 16 dangerously")
+        self.assertEqual(r["variant"], "dangerous")
+        self.assertEqual(self.cmp([P("time", seconds=10)], article="ISC-12.2.1")["relation"], "no matching guideline row")
+
+    def test_report_carries_the_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = build(root=os.path.join(ROOT, "data"), out=os.path.join(tmp, "r.json"), today=date(2026, 12, 17))
+        self.assertTrue(all("guideline" in d for d in r["decisions"]))
+        self.assertIn("2026", r["guidelines"]["summary"])
+        self.assertEqual(sum(r["guidelines"]["summary"]["2026"].values()), sum(1 for d in r["decisions"]
+                         if d["season"] == 2026 and d["guideline"]["relation"] != "no matching guideline row"))

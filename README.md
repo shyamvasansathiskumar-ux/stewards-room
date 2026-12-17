@@ -12,8 +12,11 @@ On the site you can:
 - **Run the ban clock** for any driver in the register: drag through the dates, see which points are live and when they fall away, and add what-if points to see how close a ban is. Points the FIA counted but the register can't see yet are shown separately, never filled in.
 - **Make the call** on 13 real incidents, worded exactly as the stewards printed them, then see their decision, their reason and the usual outcome under the same rule.
 - **Search and open the register**: filter by season and kind, search any wording, and open a row to read every field as printed, with a link to the FIA PDF.
+- **See each decision against the FIA's own Penalty Guidelines** for its season (2025: 14 May 2025 version; 2026: v01, 6 Mar 2026): at the baseline, lighter or heavier than it, within or outside what the guideline lists, or no penalty given. The guideline's wording and page sit next to the decision. The guidelines have no regulatory value, so a difference is a question, not an error.
 
 ## What it found first (14 hand-checked decisions, hand-picked, small sample)
+
+- **Against the guidelines:** of the 10 decisions with a penalty and a matching guideline row, 9 were at the baseline or within what the guideline lists, and 1 (Hamilton, Belgium 2026) was lighter than the baseline with the Reason saying why. None was outside the guideline.
 
 - **The 2026 points change shows up, so far.** Penalised collisions under Appendix L, Chapter IV, Article 2 d): 4 of 4 carried penalty points in 2025, 0 of 4 in 2026, matching the 2026 guidelines that keep points for dangerous, reckless or apparently deliberate driving. These 8 were picked by hand, so treat this as a pattern to test on the full fetch, not a result.
 - **Departures get explained, sometimes.** 2026 Belgium: Hamilton got 5 s "rather than the standard 10-second Time Penalty", and the Reason says why. Two 2026 Singapore Sprint collisions were found to be breaches and given no penalty.
@@ -26,6 +29,7 @@ On the site you can:
 |---|---|
 | `sr/decision.py` | Reads the FIA's labelled table (No / Driver, Competitor, Time, Session, Fact, Infringement, Decision, Reason), taking labels only at the table's left edge and in order. Every field keeps its exact character span in the source text, which is saved. A missing field stays missing; unfamiliar wording is flagged, never guessed. |
 | `sr/titles.py` | Reads document titles (summons, decision, infringement; cars; "Corrected"). Titles route documents; only the PDF decides. |
+| `sr/guidelines.py` | Places each decision against `data/guidelines.json`: the Penalty Guidelines rows for the register's offences, with the printed wording, the page, the baseline and the listed options per session. One article can cover several offences (2 b) forcing off or impeding; 2 c) advantage, re-joining or track limits; 2 e) several), so the row is picked by the decision's own wording, and a guess is labelled as one. "No penalty" is not compared: it usually means no one was found wholly to blame. |
 | `sr/points.py` | The penalty-points clock: points count for 12 months, 12 means a one-race ban. Checks each printed "(total of N …)" against the register's own history. |
 | `sr/register.py` | Append-only, hash-chained, file-locked record of every PDF fetched. A replaced document is recorded with both hashes (on republish, or every time with `--refresh`); an edited line is found by `verify()`; the head hash goes into the published report so a cut-off end can be spotted. |
 | `sr/consistency.py` | Outcomes per article per season, the usual outcome, and every departure, marked explained / not explained / can't tell. |
@@ -37,7 +41,7 @@ On the site you can:
 ## Run it
 
 ```bash
-bash scripts/test.sh             # 49 tests; the PDF test needs pdftotext (brew install poppler)
+bash scripts/test.sh             # 57 tests; the PDF test needs pdftotext (brew install poppler)
 bash scripts/update.sh           # fetch 2025 and 2026 from fia.com, read decisions, rebuild, test (20-30 min the first time)
 python3 -m http.server -d docs   # view the site at http://localhost:8000
 ```

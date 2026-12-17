@@ -21,7 +21,7 @@ import json
 import os
 from datetime import date, datetime, timezone
 
-from . import consistency, timing
+from . import consistency, guidelines, timing
 from .decision import Decision, Penalty, Quote, parse
 from .points import Award, Clock
 from .titles import parse_title, family
@@ -170,6 +170,13 @@ def build(root="data", out="docs/report.json", today: date | None = None):
         from .register import Register
         rg = Register(reg_path)
         register_head = {"lines": len(rg.lines), "head": rg.head, "intact": rg.verify() is None}
+    gdata = guidelines.load(root)
+    gfor = {}
+    for r in recs:
+        d = r["decision"]
+        text = " ".join(x for x in (d.quote("fact"), d.quote("infringement"), d.quote("reason")) if x)
+        gfor[r["url"]] = guidelines.compare(d, d.article, r["season"], d.quote("session"), text,
+                                            d.quote("reason") or "", gdata)
     report = {
         "generated": today.isoformat(),
         "index": index_summary,
@@ -182,8 +189,11 @@ def build(root="data", out="docs/report.json", today: date | None = None):
             "reason": r["decision"].quote("reason"), "outcome": consistency.outcome(r),
             "points": r["decision"].points, "stated_total": r["decision"].stated_total,
             "gold": r["gold"], "problems": r["decision"].problems,
+            "guideline": gfor[r["url"]],
         } for r in sorted(recs, key=lambda r: r["date"], reverse=True)],
         "spread": consistency.spread(recs),
+        "guidelines": {"sources": gdata["seasons"], "about": gdata["about"],
+                       "summary": guidelines.summary([{"season": r["season"], "guideline": gfor[r["url"]]} for r in recs])},
         "points_rate": consistency.points_rate(recs),
         "clock": [{"driver": drv, "active_today": clock.total(drv, today),
                    "awards": [{"on": a.on.isoformat(), "points": a.points, "expires": a.expires.isoformat(),

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-17",
  "index": {
   "about": "Counts from the FIA's decision-document pages for the 2025 and 2026 Formula 1 seasons, listed on 21 Oct 2026 (2026 up to the Singapore Grand Prix, 11 Oct). Counted by the first word of each title, so 'infringement' also includes deleted-lap-time notices.",
   "seasons": {
@@ -48,7 +48,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "no penalty given",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_singapore_grand_prix_-_infringement_-_car_23_-_causing_a_collision_with_car_5.pdf",
@@ -67,7 +78,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "no penalty given",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_infringement_-_car_5_-_causing_a_collision_with_car_55.pdf",
@@ -86,7 +108,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_infringement_-_car_43_-_collision_with_car_10_in_turn_1.pdf",
@@ -105,7 +138,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_infringement_-_car_55_-_causing_a_collision_with_car_14.pdf",
@@ -124,7 +168,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "braking-zone",
+    "variant": null,
+    "relation": "within the guideline",
+    "explained": null,
+    "printed": "5s or up to Drive-Through",
+    "points_printed": "3*",
+    "page": 4,
+    "row_certain": true,
+    "offence": "Moving in the braking zone in a manner deemed potentially dangerous"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_infringement_-_car_55_-_erratic_driving_in_turn_12_0.pdf",
@@ -143,7 +198,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "impeding",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "Warning",
+    "points_printed": null,
+    "page": 4,
+    "row_certain": true,
+    "offence": "Impeding another driver"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_decision_-_car_3_-_alleged_erratic_driving_in_turn_12.pdf",
@@ -162,7 +228,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "slow-advantage",
+    "variant": null,
+    "relation": "no penalty given",
+    "explained": null,
+    "printed": "Warning / Reprimand",
+    "points_printed": null,
+    "page": 2,
+    "row_certain": true,
+    "offence": "Driving unnecessarily slowly to gain a sporting advantage"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_infringement_-_car_44_-_causing_a_collision_with_car_63_in_turn_5.pdf",
@@ -181,7 +258,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "lighter than the baseline",
+    "explained": true,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_british_grand_prix_-_infringement_-_car_23_-_causing_a_collision_with_car_87.pdf",
@@ -200,7 +288,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "0 to 3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_italian_grand_prix_-_infringement_-_car_87_-_causing_a_collision.pdf",
@@ -219,7 +318,18 @@
    "points": 2,
    "stated_total": 10,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_dutch_grand_prix_-_infringement_-_car_12_-_causing_a_collision_with_car_16.pdf",
@@ -238,7 +348,18 @@
    "points": 2,
    "stated_total": 4,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_hungarian_grand_prix_-_decision_-_car_1_-_alleged_forcing_another_driver_off_of_the_track.pdf",
@@ -257,7 +378,18 @@
    "points": 0,
    "stated_total": null,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "forcing-off",
+    "variant": null,
+    "relation": "no penalty given",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "2",
+    "page": 3,
+    "row_certain": false,
+    "offence": "Forcing a driver off the track"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_austrian_grand_prix_-_infringement_-_car_12_-_causing_a_collision_with_car_1.pdf",
@@ -276,7 +408,19 @@
    "points": 2,
    "stated_total": 2,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "within the guideline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision",
+    "note": "grid places, as the guideline lists when the driver did not finish the race"
+   }
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_spanish_grand_prix_-_infringement_-_car_1_-_causing_a_collision_with_car_63_at_t5.pdf",
@@ -295,7 +439,18 @@
    "points": 3,
    "stated_total": 11,
    "gold": true,
-   "problems": []
+   "problems": [],
+   "guideline": {
+    "row": "collision",
+    "variant": null,
+    "relation": "at the baseline",
+    "explained": null,
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "points_printed": "3*",
+    "page": 3,
+    "row_certain": true,
+    "offence": "Causing a collision"
+   }
   }
  ],
  "spread": [
@@ -428,6 +583,34 @@
    ]
   }
  ],
+ "guidelines": {
+  "sources": {
+   "2025": {
+    "title": "2025 Formula 1 Penalty and Point Guidelines",
+    "version": "14 May 2025",
+    "url": "https://www.fia.com/sites/default/files/2025_f1_guidelines_penalty_points_overview_-_14_may_clean_0.pdf"
+   },
+   "2026": {
+    "title": "2026 Formula 1 Penalty Guidelines",
+    "version": "v01, 6 Mar 2026",
+    "url": "https://www.fia.com/sites/default/files/2026_f1_penalty_guidelines.pdf"
+   }
+  },
+  "about": "The FIA's Formula 1 Penalty Guidelines, for the offences that the register's decisions are filed under. Each 'printed' value is the guideline's own wording for that session column, read from the published PDF; 'options' is the same text written as penalties so a decision can be compared with it. The guidelines have no regulatory value: the stewards decide each case, and departing from a guideline is allowed. Collected 17 Dec 2026.",
+  "summary": {
+   "2025": {
+    "at the baseline": 3,
+    "within the guideline": 1,
+    "no penalty given": 1
+   },
+   "2026": {
+    "at the baseline": 4,
+    "no penalty given": 3,
+    "lighter than the baseline": 1,
+    "within the guideline": 1
+   }
+  }
+ },
  "points_rate": {
   "2025": {
    "with_points": 4,

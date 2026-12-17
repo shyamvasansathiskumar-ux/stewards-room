@@ -1,0 +1,119 @@
+{
+ "about": "The FIA's Formula 1 Penalty Guidelines, for the offences that the register's decisions are filed under. Each 'printed' value is the guideline's own wording for that session column, read from the published PDF; 'options' is the same text written as penalties so a decision can be compared with it. The guidelines have no regulatory value: the stewards decide each case, and departing from a guideline is allowed. Collected 17 Dec 2026.",
+ "seasons": {
+  "2025": {
+   "title": "2025 Formula 1 Penalty and Point Guidelines",
+   "version": "14 May 2025",
+   "url": "https://www.fia.com/sites/default/files/2025_f1_guidelines_penalty_points_overview_-_14_may_clean_0.pdf"
+  },
+  "2026": {
+   "title": "2026 Formula 1 Penalty Guidelines",
+   "version": "v01, 6 Mar 2026",
+   "url": "https://www.fia.com/sites/default/files/2026_f1_penalty_guidelines.pdf"
+  }
+ },
+ "rows": [
+  {
+   "id": "collision", "article": "L-IV-2d", "offence": "Causing a collision", "seasons": [2025, 2026], "page": 3,
+   "race": {
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "baseline": {"kind": "time", "seconds": 10},
+    "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}, {"kind": "stop_go", "seconds": 10}, {"kind": "grid_if_dnf"}],
+    "points": {"2025": "3*", "2026": "0 to 3*"}
+   },
+   "practice": {"printed": "Reprimand or Grid Place penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]},
+   "qualifying": {"printed": "Reprimand or Grid Place penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]},
+   "variants": [
+    {"id": "no-consequence", "when": "with no immediate and obvious sporting consequence",
+     "race": {"printed": {"2025": "Reprimand/5s/10s Penalty (or grid place penalty if the driver failed to finish the race)", "2026": "No Penalty/Reprimand/5s/10s Penalty (or grid place penalty if the driver failed to finish the race)"},
+              "options": {"2025": [{"kind": "reprimand"}, {"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "grid_if_dnf"}],
+                          "2026": [{"kind": "none"}, {"kind": "reprimand"}, {"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "grid_if_dnf"}]}}},
+    {"id": "deliberate", "when": "with apparent deliberate or reckless intent",
+     "race": {"printed": "10 Stop and go, or any time penalty exceeding 30 seconds (or grid place penalty if the driver failed to finish the race)",
+              "options": [{"kind": "stop_go", "seconds": 10}, {"kind": "time", "seconds": 31, "or_more": true}, {"kind": "grid_if_dnf"}]}}
+   ]
+  },
+  {
+   "id": "forcing-off", "article": "L-IV-2b", "offence": "Forcing a driver off the track", "seasons": [2025, 2026], "page": 3,
+   "match": "forc|off the track|no room|space",
+   "race": {
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "baseline": {"kind": "time", "seconds": 10},
+    "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}, {"kind": "stop_go", "seconds": 10}, {"kind": "grid_if_dnf"}],
+    "points": {"2025": "2", "2026": "0"}
+   },
+   "practice": {"printed": "Reprimand or Grid Place penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]},
+   "qualifying": {"printed": "Reprimand or Grid Place Penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]},
+   "variants": [
+    {"id": "reckless", "when": "recklessly (2026: or dangerously or deliberately)",
+     "race": {"printed": "10 Stop and go, or any time penalty exceeding 30 seconds (or grid place penalty if the driver failed to finish the race)",
+              "options": [{"kind": "stop_go", "seconds": 10}, {"kind": "time", "seconds": 31, "or_more": true}, {"kind": "grid_if_dnf"}]}}
+   ]
+  },
+  {
+   "id": "impeding", "article": "L-IV-2b", "offence": "Impeding another driver", "seasons": [2025, 2026], "page": 4,
+   "match": "imped|racing line|slow|preparing (?:his|her|the) (?:brakes|tyres)|out ?lap|in ?lap",
+   "practice": {"seasons": [2026], "printed": "Warning", "baseline": {"kind": "warning"}, "options": [{"kind": "warning"}]},
+   "qualifying": {"printed": "Three grid places", "baseline": {"kind": "grid", "places": 3}, "options": [{"kind": "grid", "places": 3}]},
+   "variants": [
+    {"id": "dangerous", "when": "dangerously or with apparent intent",
+     "practice": {"seasons": [2026], "printed": "Five grid places", "options": [{"kind": "grid", "places": 5}]},
+     "qualifying": {"printed": "Five grid places", "options": [{"kind": "grid", "places": 5}]}}
+   ]
+  },
+  {
+   "id": "leaving-track-advantage", "article": "L-IV-2c", "offence": "Leaving the track and gaining a lasting advantage", "seasons": [2025, 2026], "page": 2,
+   "match": "advantage|off the track and|left the track|leaving the track",
+   "race": {
+    "printed": "10s Penalty (Baseline) up to Drive Through. 5s in case of mitigating circumstances",
+    "baseline": {"kind": "time", "seconds": 10},
+    "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}],
+    "points": {"2025": "0", "2026": "0"}
+   },
+   "qualifying": {"printed": "Loss of the lap time and/or up to Three grid places", "options": [{"kind": "lap_time_deleted"}, {"kind": "grid", "places": 1}, {"kind": "grid", "places": 2}, {"kind": "grid", "places": 3}]}
+  },
+  {
+   "id": "rejoining-unsafely", "article": "L-IV-2c", "offence": "Leaving the track and re-joining unsafely", "seasons": [2025, 2026], "page": 2,
+   "match": "re-?join",
+   "race": {"printed": "5s Penalty up to Drive-Through", "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}], "points": {"2025": "2", "2026": "2"}},
+   "qualifying": {"printed": "Loss of the lap time and/or up to Three grid places", "options": [{"kind": "lap_time_deleted"}, {"kind": "grid", "places": 1}, {"kind": "grid", "places": 2}, {"kind": "grid", "places": 3}]}
+  },
+  {
+   "id": "track-limits", "article": "L-IV-2c", "offence": "Leaving the track without a justifiable reason (track limits)", "seasons": [2025, 2026], "page": 2,
+   "match": "track limits|white line|lap time",
+   "race": {"printed": "Lap Deleted / Strike. 3rd offence: black and white flag. 4th and each additional: 5s", "options": [{"kind": "lap_time_deleted"}, {"kind": "time", "seconds": 5}], "points": {"2025": "0", "2026": "0"}},
+   "qualifying": {"printed": "Lap Deleted", "baseline": {"kind": "lap_time_deleted"}, "options": [{"kind": "lap_time_deleted"}]}
+  },
+  {
+   "id": "braking-zone", "article": "L-IV-2e", "offence": "Moving in the braking zone in a manner deemed potentially dangerous", "seasons": [2025, 2026], "page": 4,
+   "match": "brak",
+   "race": {"printed": "5s or up to Drive-Through", "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}], "points": {"2025": "3*", "2026": "3*"}},
+   "practice": {"printed": "Warning", "options": [{"kind": "warning"}]},
+   "qualifying": {"printed": "Warning", "options": [{"kind": "warning"}]}
+  },
+  {
+   "id": "change-of-direction", "article": "L-IV-2e", "offence": "More than one change of direction to defend a position", "seasons": [2025, 2026], "page": 4,
+   "match": "change of direction|more than one",
+   "race": {"printed": "5s Penalty up to Drive-Through", "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}], "points": {"2025": "3*", "2026": "3*"}}
+  },
+  {
+   "id": "slow-advantage", "article": "L-IV-2e", "offence": "Driving unnecessarily slowly to gain a sporting advantage", "seasons": [2025, 2026], "page": 2,
+   "match": "slow",
+   "race": {"printed": "5s/10s Penalty", "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}], "points": {"2025": "0", "2026": "0"}},
+   "practice": {"printed": "Warning / Reprimand", "options": [{"kind": "warning"}, {"kind": "reprimand"}]},
+   "qualifying": {"printed": "Reprimand or Grid Place Penalty (re Min Delta)", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]}
+  },
+  {
+   "id": "erratic", "article": "L-IV-2e", "offence": "Driving erratically or in a manner which could be deemed potentially dangerous", "seasons": [2025, 2026], "page": 2,
+   "match": "erratic|dangerous|evasive",
+   "race": {
+    "printed": "10s Penalty (Baseline), Drive-Through or 10s stop and go (or a grid place penalty if the driver failed to finish the race). 5s Penalty in mitigating circumstances",
+    "baseline": {"kind": "time", "seconds": 10},
+    "options": [{"kind": "time", "seconds": 5}, {"kind": "time", "seconds": 10}, {"kind": "drive_through"}, {"kind": "stop_go", "seconds": 10}, {"kind": "grid_if_dnf"}],
+    "points": {"2025": "3*", "2026": "3*"}
+   },
+   "practice": {"printed": "Reprimand or Grid Place penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]},
+   "qualifying": {"printed": "Reprimand or Grid Place penalty", "options": [{"kind": "reprimand"}, {"kind": "grid_any"}]}
+  }
+ ]
+}

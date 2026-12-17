@@ -225,3 +225,6 @@ a.src { font: 500 12px var(--mono); letter-spacing: .08em; color: var(--acc); te
   .reg tr.row td.fact, .reg tr.row td.out { grid-column: 1 / -1; max-width: none; }
   .reg tr.more td { padding: 0 0 18px; }
 }
+
+/* the Penalty Guidelines block under the collisions spread */
+.guide-head { margin-top: 3rem; }

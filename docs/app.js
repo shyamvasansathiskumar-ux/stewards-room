@@ -54,6 +54,25 @@
     }));
   }
 
+  // Every decision placed against the FIA's own Penalty Guidelines for its season.
+  function guide(r) {
+    const g = r.guidelines;
+    if (!g || !$("guide")) return;
+    const order = ["at the baseline", "within the guideline", "lighter than the baseline", "heavier than the baseline",
+                   "lighter than any listed option", "heavier than any listed option", "not one of the listed options", "no penalty given"];
+    const seasons = Object.keys(g.summary).sort().reverse();
+    $("guide").replaceChildren(...seasons.map((s) => {
+      const src = g.sources[s] || {};
+      const counts = g.summary[s];
+      const n = Object.values(counts).reduce((a, b) => a + b, 0);
+      const chips = el("div", { class: "chips" }, ...order.filter((o) => counts[o]).map((o) =>
+        el("span", { class: "out-chip" + (o === "at the baseline" ? " usual" : "") }, o, el("b", { text: "×" + counts[o] }))));
+      return el("div", { class: "season" },
+        el("div", { class: "season-h" }, s, el("small", { text: `${n} decisions with a guideline row` })),
+        el("div", {}, chips, el("p", { class: "fine" }, `Against the ${src.title || "Penalty Guidelines"} (${src.version || ""}). `, src.url ? pdf(src.url) : "")));
+    }));
+  }
+
   function ledger(r) {
     const rows = [
       ...r.agreements.map((a) => el("div", { class: "lrow match" }, el("span", { class: "ic", text: "=" }), el("span", { class: "d", text: day(a.on) }),
@@ -91,6 +110,6 @@
 
   fetch("report.json", { cache: "no-cache" })
     .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
-    .then((r) => { rate(r); spread(r); ledger(r); index(r); window.SR_DATA = r; document.dispatchEvent(new CustomEvent("sr:data", { detail: r })); if (window.ScrollTrigger) ScrollTrigger.refresh(); })
+    .then((r) => { rate(r); spread(r); guide(r); ledger(r); index(r); window.SR_DATA = r; document.dispatchEvent(new CustomEvent("sr:data", { detail: r })); if (window.ScrollTrigger) ScrollTrigger.refresh(); })
     .catch(() => { $("spread").replaceChildren(el("p", { class: "body", text: "The data file didn't load. Refresh to try again." })); });
 })();
