@@ -545,3 +545,67 @@ class Guidelines(unittest.TestCase):
         self.assertIn("2026", r["guidelines"]["summary"])
         self.assertEqual(sum(r["guidelines"]["summary"]["2026"].values()), sum(1 for d in r["decisions"]
                          if d["season"] == 2026 and d["guideline"]["relation"] != "no matching guideline row"))
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class Precedents(unittest.TestCase):
+    """docs/precedent.js, the finder the site runs, on the real register."""
+
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        js = r"""
+        const P = require(process.argv[1]); const r = require(process.argv[2]);
+        const ix = P.index(r.decisions);
+        const by = (f) => r.decisions.find(f);
+        const out = {};
+        out.tokens = P.tokens("Car 77 collided with Car 23 in Turn 16; car no. 4 made contact at turns 11 and 12");
+        const q = by((d) => d.article === "L-IV-2d" && d.season === 2026 && d.session === "Race");
+        const res = P.find(ix, q, { k: 5 });
+        out.self = res.some((x) => x.decision.url === q.url);
+        out.top = res.slice(0, 3).map((x) => [x.decision.article, x.reasons]);
+        out.sorted = res.every((x, i) => i === 0 || res[i - 1].score >= x.score);
+        const earlier = P.find(ix, q, { k: 20, earlierOnly: true });
+        out.earlier = earlier.every((x) => x.decision.date < q.date);
+        out.summary = P.summary(res, q.article);
+        out.free = P.find(ix, { fact: "moved under braking and hit the car ahead", session: "Race" }, { k: 1 })[0].decision.article;
+        out.nonsense = P.find(ix, { fact: "zzzz qqqq" }, { k: 5 }).length;
+        out.numbersOnly = P.find(ix, { fact: "Car 44 and Car 16 at Turn 3" }, { k: 5 }).length;
+        out.sessionOnly = P.find(ix, { fact: "left the track and gained an advantage", session: "Race", season: 2026 }, { k: 5 }).length;
+        out.kinds = [P.sessionKind("Sprint Qualifying"), P.sessionKind("Free Practice 2"), P.sessionKind("Race")];
+        console.log(JSON.stringify(out));
+        """
+        res = subprocess.run(["node", "-e", js, os.path.join(ROOT, "docs", "precedent.js"), os.path.join(ROOT, "docs", "report.json")],
+                             capture_output=True, text=True, timeout=30)
+        cls.out = json.loads(res.stdout or "{}")
+        cls.err = res.stderr
+
+    def test_car_and_turn_numbers_never_count_as_shared_words(self):
+        self.assertEqual(self.out["tokens"], ["collide", "collide"])
+        self.assertEqual(self.out["numbersOnly"], 0, self.err)
+
+    def test_closest_are_under_the_same_rule_and_never_the_decision_itself(self):
+        self.assertFalse(self.out["self"])
+        self.assertTrue(self.out["sorted"])
+        for article, reasons in self.out["top"]:
+            self.assertEqual(article, "L-IV-2d")
+            self.assertEqual(reasons[0], "same rule")
+
+    def test_earlier_only_means_earlier(self):
+        self.assertTrue(self.out["earlier"])
+
+    def test_the_summary_counts_and_warns_about_small_samples_without_predicting(self):
+        s = self.out["summary"]
+        self.assertEqual(s["n"], sum(s["counts"].values()))
+        self.assertIn("under the same rule", s["text"])
+        self.assertNotRegex(s["text"].lower(), r"\b(will|should|expect|likely|predict)")
+
+    def test_free_text_finds_the_braking_case_and_nonsense_finds_nothing(self):
+        self.assertEqual(self.out["free"], "L-IV-2e")
+        self.assertEqual(self.out["nonsense"], 0)
+
+    def test_the_same_session_alone_is_not_a_precedent(self):
+        self.assertEqual(self.out["sessionOnly"], 0)
+
+    def test_session_kinds(self):
+        self.assertEqual(self.out["kinds"], ["sprint qualifying", "practice", "race"])

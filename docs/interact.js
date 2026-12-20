@@ -208,6 +208,40 @@
     return el("div", {}, el("dt", { text: "FIA guideline" }), el("dd", { class: "plain", text }));
   }
 
+  // ------------------------------------------------------------------- precedents
+  const P = window.SRPrecedent;
+  let IX = null;
+  const ix = (r) => IX || (IX = P.index(r.decisions));
+  function precedentList(results, article, empty) {
+    if (!results.length) return el("p", { class: "fine", text: empty });
+    const sum = article ? P.summary(results, article) : null;
+    return el("div", { class: "prec" },
+      sum ? el("p", { class: "prec-sum", text: sum.text }) : null,
+      el("ol", { class: "prec-list" }, ...results.map((x) => {
+        const d = x.decision;
+        return el("li", {},
+          el("div", { class: "prec-top" }, el("b", { text: d.outcome }), el("span", { class: "mono small", text: `${day(d.date)} · ${d.event.replace(/^\d{4} /, "")} · ${d.session || "session not printed"}` })),
+          el("p", { class: "prec-fact", text: d.fact ? `“${d.fact}”` : "No Fact printed" }),
+          el("p", { class: "fine", text: `Why it's close: ${x.reasons.join("; ")}.` }),
+          pdf(d.url));
+      })));
+  }
+  function finder(r) {
+    if (!P || !$("pfForm")) return;
+    const fams = [...new Set(r.decisions.map((d) => d.family).filter((f) => f && f !== "other"))];
+    $("pfKind").replaceChildren(el("option", { value: "", text: "Any kind of offence" }), ...fams.map((f) => el("option", { value: f, text: f[0].toUpperCase() + f.slice(1) })));
+    const run = () => {
+      const text = $("pfText").value.slice(0, 400);
+      const query = { fact: text, family: $("pfKind").value || undefined, session: $("pfSession").value || undefined };
+      const res = text.trim() || query.family ? P.find(ix(r), query, { k: 5 }) : [];
+      $("pfOut").replaceChildren(precedentList(res, null, text.trim() ? "Nothing in the register is close to that yet. Try the stewards' words: collided, impeded, left the track." : "Describe an incident to see the closest decisions."));
+    };
+    $("pfForm").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+    $("pfText").value = "Moved under braking and made contact with the car ahead";
+    $("pfSession").value = "Race";
+    run();
+  }
+
   // ------------------------------------------------------------------- register
   function register(r) {
     const ALL = r.decisions;
@@ -237,6 +271,8 @@
           row("Penalty points", d.points ? `${d.points}${d.stated_total != null ? ` (FIA printed total: ${d.stated_total})` : ""}` : "None", true),
           guideRow(d.guideline, d.season),
           d.problems && d.problems.length ? row("Flagged by the parser", d.problems.join("; "), true) : null),
+        P ? el("div", { class: "prec-in" }, el("p", { class: "label bare", text: "Earlier decisions like this one" }),
+          precedentList(P.find(ix(r), d, { k: 3, earlierOnly: true }), d.article, "No earlier decision in the register is close to this one.")) : null,
         pdf(d.url, "Open the FIA document ↗")));
     }
 
@@ -279,6 +315,7 @@
     try { clock(r); } catch (err) { console.warn("clock", err); }
     try { game(r); } catch (err) { console.warn("game", err); }
     try { register(r); } catch (err) { console.warn("register", err); }
+    try { finder(r); } catch (err) { console.warn("finder", err); }
   }
   document.addEventListener("sr:data", (e) => start(e.detail));
   start(window.SR_DATA);

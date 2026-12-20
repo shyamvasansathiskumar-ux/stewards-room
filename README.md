@@ -12,6 +12,7 @@ On the site you can:
 - **Run the ban clock** for any driver in the register: drag through the dates, see which points are live and when they fall away, and add what-if points to see how close a ban is. Points the FIA counted but the register can't see yet are shown separately, never filled in.
 - **Make the call** on 13 real incidents, worded exactly as the stewards printed them, then see their decision, their reason and the usual outcome under the same rule.
 - **Search and open the register**: filter by season and kind, search any wording, and open a row to read every field as printed, with a link to the FIA PDF.
+- **Find the precedents.** Describe an incident in a few words ("moved under braking and made contact"), or open any decision in the register: the site lists the closest decisions it holds, says why each is close (same rule, same kind of session, the same season's guidelines, shared words in the Fact and Reason, never car or turn numbers), and what the stewards gave. Under the same rule it counts the outcomes and says when the sample is small. It never predicts a penalty.
 - **See each decision against the FIA's own Penalty Guidelines** for its season (2025: 14 May 2025 version; 2026: v01, 6 Mar 2026): at the baseline, lighter or heavier than it, within or outside what the guideline lists, or no penalty given. The guideline's wording and page sit next to the decision. The guidelines have no regulatory value, so a difference is a question, not an error.
 
 ## What it found first (14 hand-checked decisions, hand-picked, small sample)
@@ -34,6 +35,7 @@ On the site you can:
 | `sr/register.py` | Append-only, hash-chained, file-locked record of every PDF fetched. A replaced document is recorded with both hashes (on republish, or every time with `--refresh`); an edited line is found by `verify()`; the head hash goes into the published report so a cut-off end can be spotted. |
 | `sr/consistency.py` | Outcomes per article per season, the usual outcome, and every departure, marked explained / not explained / can't tell. |
 | `sr/fetch.py` | Lists and downloads documents from https://www.fia.com only (redirects included), one request every 1.5 s, cached by URL hash. One bad document is skipped, not fatal. |
+| `docs/precedent.js` | The precedent finder: TF-IDF over the Fact and Reason (car and turn numbers removed, the stewards' synonyms folded together: collided / contact / collision), plus the rule, the kind of session and the season. Lists reasons, never a prediction. |
 | `docs/interact.js` | The interactive parts of the site: the clock simulator, the incident game and the searchable register. Reads only `report.json`; all text is set as text, and links must point at fia.com. |
 | `sr/timing.py` | From summons to decision: pairs each summons with the first decision for the same car at the same event, by the FIA's "Published on" times (publication, not hearing times). Gaps over 48 hours aren't counted. |
 | `sr/build.py` | Builds `docs/report.json`. Merges re-issued copies of one decision (same event and document number), dates each decision from the document itself, and scores the parser's structured fields on the hand-checked set. |
@@ -41,7 +43,7 @@ On the site you can:
 ## Run it
 
 ```bash
-bash scripts/test.sh             # 57 tests; the PDF test needs pdftotext (brew install poppler)
+bash scripts/test.sh             # 63 tests; the PDF test needs pdftotext (brew install poppler)
 bash scripts/update.sh           # fetch 2025 and 2026 from fia.com, read decisions, rebuild, test (20-30 min the first time)
 python3 -m http.server -d docs   # view the site at http://localhost:8000
 ```

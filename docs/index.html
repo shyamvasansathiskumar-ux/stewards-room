@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="wrap hero-meta" data-intro>
-      <span class="label bare" id="metaDocs">2,629 FIA documents indexed</span><span class="label bare">44 tests</span><span class="label bare">Every field quoted</span><span class="label bare scroll-cue">Scroll</span>
+      <span class="label bare" id="metaDocs">2,629 FIA documents indexed</span><span class="label bare">63 tests</span><span class="label bare">Every field quoted</span><span class="label bare scroll-cue">Scroll</span>
     </div>
   </section>
 
@@ -168,6 +168,17 @@
           <button type="button" class="btn acc sm" id="gGo">Decide</button>
         </div>
       </div>
+      <div class="finder card" id="finder" data-rise>
+        <h3 class="h3">Find the precedents</h3>
+        <p class="body">Describe an incident in a few words. The register lists the closest decisions it holds, says why each is close, and what the stewards gave. It doesn't predict a penalty.</p>
+        <form id="pfForm" class="pf" autocomplete="off">
+          <label class="pf-text"><span class="sr">Describe the incident</span><input id="pfText" maxlength="400" placeholder="e.g. left the track and gained an advantage"></label>
+          <label><span class="sr">Kind of offence</span><select id="pfKind"></select></label>
+          <label><span class="sr">Session</span><select id="pfSession"><option value="">Any session</option><option>Race</option><option>Sprint</option><option>Qualifying</option><option>Practice</option></select></label>
+          <button type="submit" class="btn acc sm">Find</button>
+        </form>
+        <div id="pfOut" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -252,8 +263,8 @@
         <p class="body" data-rise>One request every 1.5 seconds, only to fia.com, cached by address. Needs Python 3.10 and pdftotext.</p>
       </div>
       <div class="col-r">
-<pre class="term" data-rise><span class="dim">$</span> bash scripts/test.sh          <span class="dim"># 44 tests</span>
-Ran 44 tests in 0.1s
+<pre class="term" data-rise><span class="dim">$</span> bash scripts/test.sh          <span class="dim"># 63 tests</span>
+Ran 63 tests in 0.1s
 <span class="ok">OK</span>
 14 decisions · parser 70/70 checks on 14 hand-checked documents
 
@@ -284,6 +295,7 @@ Ran 44 tests in 0.1s
 <script src="lenis.min.js"></script>
 <script src="motion.js"></script>
 <script src="app.js"></script>
+<script src="precedent.js"></script>
 <script src="interact.js"></script>
 <script type="module" src="scene.js"></script>
 </body>
