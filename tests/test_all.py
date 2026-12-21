@@ -452,6 +452,99 @@ class SummonsTiming(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class RightOfReview(unittest.TestCase):
+    """ISC Article 14: review documents are told apart from decisions, linked to the decision they are about,
+    and their outcome is read from their own words, never from the title."""
+
+    DOCS = [
+        {"event": "2026 Test GP", "title": "Doc 38 - Infringement - Car 77 - Causing a collision with Car 23", "published": "10.10.26 17:32", "url": "https://www.fia.com/d.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 41 - Infringement - Car 4 - Leaving the track and gaining an advantage", "published": "10.10.26 18:10", "url": "https://www.fia.com/e.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 44 - Decision - Car 4 - Unsafe release", "published": "10.10.26 19:00", "url": "https://www.fia.com/f.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 60 - Summons - Right of Review - Car 77", "published": "13.10.26 09:00", "url": "https://www.fia.com/r1.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 61 - Decision - Right of Review - Car 77", "published": "13.10.26 16:00", "url": "https://www.fia.com/r2.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 62 - Decision - Petition for Review - Car 4", "published": "13.10.26 17:00", "url": "https://www.fia.com/r3.pdf"},
+        {"event": "2026 Test GP", "title": "Doc 63 - Decision - Request for a Right of Review by a team", "published": "14.10.26 10:00", "url": "https://www.fia.com/r4.pdf"},
+    ]
+
+    def test_titles(self):
+        from sr.titles import parse_title
+        t = parse_title("Doc 61 - Decision - Right of Review - Car 77")
+        self.assertEqual((t.kind, t.cars, t.session), ("review", [77], "decision"))
+        self.assertEqual(parse_title("Doc 60 - Summons - Right of Review - Car 77").session, "summons")
+        self.assertEqual(parse_title("Doc 38 - Infringement - Car 77 - Causing a collision with Car 23").kind, "infringement")
+        self.assertEqual(parse_title("Doc 9 - Decision - Car 4 - Unsafe release").kind, "decision")
+
+    def test_outcomes_from_the_review_text(self):
+        from sr.review import outcome
+        self.assertEqual(outcome("The Stewards determine that there is no significant and relevant new element and the petition is dismissed."), "no new element")
+        self.assertEqual(outcome("The Stewards find that the evidence does not constitute a significant and relevant new element."), "no new element")
+        self.assertEqual(outcome("The Stewards determined that the footage is a significant and relevant new element. Decision Document 38 is withdrawn."), "new element, decision changed")
+        self.assertEqual(outcome("There is a significant and relevant new element. Having reviewed it, the original decision stands."), "new element, decision stands")
+        self.assertEqual(outcome("The team asked the Stewards to look again."), "can't tell")
+        self.assertEqual(outcome(""), "can't tell")
+
+    def test_link_by_the_document_number_the_review_names(self):
+        from sr.review import link
+        texts = {"https://www.fia.com/r3.pdf": "Petition for review of Decision Document 41. No significant and relevant new element. Dismissed."}
+        by = {r["url"]: r for r in link(self.DOCS, texts)}
+        r3 = by["https://www.fia.com/r3.pdf"]
+        self.assertEqual(r3["original"]["doc"], 41)
+        self.assertEqual(r3["original"]["how"], "the review names the document")
+        self.assertEqual(r3["outcome"], "no new element")
+
+    def test_two_earlier_decisions_and_no_number_means_candidates_not_a_guess(self):
+        from sr.review import link
+        r3 = {r["url"]: r for r in link(self.DOCS)}["https://www.fia.com/r3.pdf"]
+        self.assertIsNone(r3["original"])
+        self.assertEqual(len(r3["candidates"]), 2)
+
+    def test_the_only_earlier_decision_for_the_car_is_linked_and_the_gap_measured(self):
+        from sr.review import link
+        r2 = {r["url"]: r for r in link(self.DOCS)}["https://www.fia.com/r2.pdf"]
+        self.assertEqual(r2["original"]["url"], "https://www.fia.com/d.pdf")
+        self.assertEqual(r2["hours_after_original"], 70.5)
+        self.assertEqual(r2["outcome"], "can't tell")     # no text fetched: never read from the title
+
+    def test_a_summons_has_no_outcome_and_a_review_naming_no_car_is_not_guessed(self):
+        from sr.review import link
+        by = {r["url"]: r for r in link(self.DOCS)}
+        self.assertIsNone(by["https://www.fia.com/r1.pdf"]["outcome"])
+        self.assertIsNone(by["https://www.fia.com/r4.pdf"]["original"])
+
+    def test_build_links_reviews_and_never_counts_one_as_a_decision(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for f in ("gold.json", "index-summary.json", "guidelines.json"):
+                shutil.copy(os.path.join(ROOT, "data", f), tmp)
+            with open(os.path.join(ROOT, "data", "gold.json"), encoding="utf-8") as g:
+                gold = json.load(g)["decisions"][0]
+            docs = self.DOCS + [{"event": gold["event"], "title": f"Doc {gold.get('doc', 1)} - Infringement - Car {gold['expect']['car']} - x",
+                                 "published": "01.01.26 10:00", "url": gold["url"]},
+                                {"event": gold["event"], "title": f"Doc 99 - Decision - Right of Review - Car {gold['expect']['car']}",
+                                 "published": "02.01.26 10:00", "url": "https://www.fia.com/rv.pdf"}]
+            with open(os.path.join(tmp, "index-2026.jsonl"), "w", encoding="utf-8") as f:
+                for d in docs:
+                    f.write(json.dumps(dict(d, season=2026)) + "\n")
+            os.makedirs(os.path.join(tmp, "text"))
+            with open(os.path.join(tmp, "text", "rv.txt"), "w", encoding="utf-8") as f:
+                f.write("The Stewards determine that there is no significant and relevant new element.")
+            with open(os.path.join(tmp, "reviews-2026.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"url": "https://www.fia.com/rv.pdf", "text_file": "rv.txt"}) + "\n")
+            # a review fetched by an older version, written as if it were a decision, must be left out
+            with open(os.path.join(tmp, "decisions-2026.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"url": "https://www.fia.com/old-review.pdf", "season": 2026, "event": "2026 Test GP",
+                                    "title": "Doc 70 - Decision - Right of Review - Car 77", "doc": 70, "published": "13.10.26 16:00",
+                                    "decision": {}}) + "\n")
+            r = build(root=tmp, out=os.path.join(tmp, "report.json"), today=date(2026, 12, 21))
+            self.assertEqual(r["reviews"]["summary"]["documents"], 5)
+            self.assertEqual(r["reviews"]["rule"]["article"], "FIA International Sporting Code, Article 14 (Right of Review)")
+            row = next(d for d in r["decisions"] if d["url"] == gold["url"])
+            self.assertEqual(row["review"][0]["outcome"], "no new element")
+            self.assertNotIn("https://www.fia.com/old-review.pdf", {d["url"] for d in r["decisions"]})
+        finally:
+            shutil.rmtree(tmp)
+
+
 class Guidelines(unittest.TestCase):
     """Each decision next to the FIA's Penalty Guidelines (sr/guidelines.py, data/guidelines.json)."""
 

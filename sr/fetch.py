@@ -159,9 +159,17 @@ def main(argv=None):
     out_path = os.path.join(a.data, f"decisions-{a.season}.jsonl")
     tmp_path = out_path + ".partial"
     n, skipped = 0, []
-    with open(tmp_path, "w", encoding="utf-8") as out:
+    rev_path = os.path.join(a.data, f"reviews-{a.season}.jsonl")
+    with open(tmp_path, "w", encoding="utf-8") as out, open(rev_path + ".partial", "w", encoding="utf-8") as rev:
         for d in docs:
             t = parse_title(d["title"])
+            if t.kind == "review":            # kept apart: a review is never a new decision on the incident
+                try:
+                    _review(a, reg, d, t, rev)
+                except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as e:
+                    skipped.append(d["url"])
+                    print(f"  skipped ({type(e).__name__}: {e}): {d['title']}", file=sys.stderr)
+                continue
             if t.kind not in ("decision", "infringement", "offence") or not t.cars:
                 continue
             try:
@@ -170,9 +178,41 @@ def main(argv=None):
                 skipped.append(d["url"])
                 print(f"  skipped ({type(e).__name__}: {e}): {d['title']}", file=sys.stderr)
     os.replace(tmp_path, out_path)          # the old file stays whole until the new one is complete
+    os.replace(rev_path + ".partial", rev_path)
     bad = reg.verify()
     print(f"{n} decisions read, {len(skipped)} skipped; register "
           f"{'intact' if bad is None else f'BROKEN at line {bad}'}", file=sys.stderr)
+
+
+def _pdf(a, reg, d) -> tuple[bytes, str]:
+    name = hashlib.sha256(d["url"].encode("utf-8")).hexdigest()[:32] + ".pdf"
+    cache = os.path.join(a.data, "pdf", name)
+    seen = reg.latest(d["url"])
+    stale = a.refresh or (seen is not None and seen.get("published") != d["published"])
+    if os.path.exists(cache) and not stale:
+        with open(cache, "rb") as f:
+            pdf = f.read()
+    else:
+        pdf = get(d["url"])
+        if not pdf.startswith(b"%PDF"):
+            raise ValueError("not a PDF")
+        with open(cache, "wb") as f:
+            f.write(pdf)
+    if reg.observe(d["url"], pdf, d["title"], d["published"]) == "REPLACED":
+        print(f"  REPLACED by the FIA since last fetch: {d['title']}", file=sys.stderr)
+    return pdf, name
+
+
+def _review(a, reg, d, t, out) -> int:
+    """A Right of Review document: hashed into the register and its text kept, so sr.review can read its outcome."""
+    pdf, name = _pdf(a, reg, d)
+    text = pdf_text(pdf)
+    os.makedirs(os.path.join(a.data, "text"), exist_ok=True)
+    with open(os.path.join(a.data, "text", name[:-4] + ".txt"), "w", encoding="utf-8") as f:
+        f.write(text)
+    out.write(json.dumps({"url": d["url"], "season": a.season, "event": d["event"], "title": d["title"], "doc": t.doc,
+                          "published": d["published"], "text_file": name[:-4] + ".txt"}, ensure_ascii=False) + "\n")
+    return 1
 
 
 def _one(a, reg, d, t, out) -> int:

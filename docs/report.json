@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17",
+ "generated": "2026-12-21",
  "index": {
   "about": "Counts from the FIA's decision-document pages for the 2025 and 2026 Formula 1 seasons, listed on 21 Oct 2026 (2026 up to the Singapore Grand Prix, 11 Oct). Counted by the first word of each title, so 'infringement' also includes deleted-lap-time notices.",
   "seasons": {
@@ -59,7 +59,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_singapore_grand_prix_-_infringement_-_car_23_-_causing_a_collision_with_car_5.pdf",
@@ -89,7 +90,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_bahrain_grand_prix_in_malaysia_-_infringement_-_car_5_-_causing_a_collision_with_car_55.pdf",
@@ -119,7 +121,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_infringement_-_car_43_-_collision_with_car_10_in_turn_1.pdf",
@@ -149,7 +152,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_infringement_-_car_55_-_causing_a_collision_with_car_14.pdf",
@@ -179,7 +183,8 @@
     "page": 4,
     "row_certain": true,
     "offence": "Moving in the braking zone in a manner deemed potentially dangerous"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_infringement_-_car_55_-_erratic_driving_in_turn_12_0.pdf",
@@ -209,7 +214,8 @@
     "page": 4,
     "row_certain": true,
     "offence": "Impeding another driver"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_decision_-_car_3_-_alleged_erratic_driving_in_turn_12.pdf",
@@ -239,7 +245,8 @@
     "page": 2,
     "row_certain": true,
     "offence": "Driving unnecessarily slowly to gain a sporting advantage"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_infringement_-_car_44_-_causing_a_collision_with_car_63_in_turn_5.pdf",
@@ -269,7 +276,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2026_british_grand_prix_-_infringement_-_car_23_-_causing_a_collision_with_car_87.pdf",
@@ -299,7 +307,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_italian_grand_prix_-_infringement_-_car_87_-_causing_a_collision.pdf",
@@ -329,7 +338,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_dutch_grand_prix_-_infringement_-_car_12_-_causing_a_collision_with_car_16.pdf",
@@ -359,7 +369,8 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_hungarian_grand_prix_-_decision_-_car_1_-_alleged_forcing_another_driver_off_of_the_track.pdf",
@@ -389,7 +400,8 @@
     "page": 3,
     "row_certain": false,
     "offence": "Forcing a driver off the track"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_austrian_grand_prix_-_infringement_-_car_12_-_causing_a_collision_with_car_1.pdf",
@@ -420,7 +432,8 @@
     "row_certain": true,
     "offence": "Causing a collision",
     "note": "grid places, as the guideline lists when the driver did not finish the race"
-   }
+   },
+   "review": []
   },
   {
    "url": "https://www.fia.com/system/files/decision-document/2025_spanish_grand_prix_-_infringement_-_car_1_-_causing_a_collision_with_car_63_at_t5.pdf",
@@ -450,9 +463,40 @@
     "page": 3,
     "row_certain": true,
     "offence": "Causing a collision"
-   }
+   },
+   "review": []
   }
  ],
+ "reviews": {
+  "rule": {
+   "article": "FIA International Sporting Code, Article 14 (Right of Review)",
+   "window": "96 hours from the end of the competition; the stewards may extend it by no more than 24 hours (14 days before 2024)",
+   "test": "a significant and relevant new element, unavailable to the party at the time of the decision",
+   "deposit": "a deposit, returned only if the review is upheld",
+   "sources": [
+    {
+     "title": "FIA International Sporting Code 2026 (application from 26 June 2026), Article 14",
+     "url": "https://www.fia.com/system/files/documents/2026_international_sporting_code_fr-en_clean_version_25.06.2026.pdf"
+    },
+    {
+     "title": "Motorsport.com, 'FIA confirms tighter rules on F1 right of review requests' (21 Dec 2023), quoting the amended Code",
+     "url": "https://www.motorsport.com/f1/news/fia-confirms-tighter-rules-on-f1-right-of-review-requests/10559293/"
+    }
+   ]
+  },
+  "summary": {
+   "documents": 0,
+   "linked": 0,
+   "decided": 0,
+   "outcomes": {
+    "no new element": 0,
+    "new element, decision changed": 0,
+    "new element, decision stands": 0,
+    "can't tell": 0
+   }
+  },
+  "items": []
+ },
  "spread": [
   {
    "article": "L-IV-2b",

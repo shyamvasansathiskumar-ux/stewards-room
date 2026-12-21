@@ -21,7 +21,7 @@ import json
 import os
 from datetime import date, datetime, timezone
 
-from . import consistency, guidelines, timing
+from . import consistency, guidelines, review, timing
 from .decision import Decision, Penalty, Quote, parse
 from .points import Award, Clock
 from .titles import parse_title, family
@@ -79,6 +79,8 @@ def load(root="data"):
                 r = json.loads(line)
                 if r["url"] in gold_urls:
                     continue
+                if parse_title(r.get("title", "")).kind == "review":
+                    continue      # fetched before reviews were told apart: a review is never a new decision
                 dec = _from_json(r["decision"])
                 iso = dec.date or _published(r["published"])
                 if iso is None:
@@ -138,6 +140,29 @@ def refresh_index_summary(summary: dict, root: str = "data") -> dict:
     return out
 
 
+def reviews_from_files(root: str = "data") -> list[dict]:
+    """Right of Review documents from data/index-<season>.jsonl, with the text sr.fetch kept for each, if any."""
+    import re
+    out = []
+    for path in sorted(glob.glob(os.path.join(root, "index-*.jsonl"))):
+        if not re.search(r"index-(\d{4})\.jsonl$", path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            docs = [json.loads(line) for line in f if line.strip()]
+        texts = {}
+        rp = path.replace("index-", "reviews-")
+        if os.path.exists(rp):
+            with open(rp, encoding="utf-8") as f:
+                for line in f:
+                    r = json.loads(line)
+                    tp = os.path.join(root, "text", os.path.basename(r.get("text_file", "")))
+                    if r.get("text_file") and os.path.exists(tp):
+                        with open(tp, encoding="utf-8") as g:
+                            texts[r["url"]] = g.read()
+        out.extend(review.link(docs, texts))
+    return out
+
+
 def _published(p: str):
     """'07.12.25 16:48' -> '2025-12-07'; anything else -> None (never a guessed date)."""
     import re
@@ -177,6 +202,12 @@ def build(root="data", out="docs/report.json", today: date | None = None):
         text = " ".join(x for x in (d.quote("fact"), d.quote("infringement"), d.quote("reason")) if x)
         gfor[r["url"]] = guidelines.compare(d, d.article, r["season"], d.quote("session"), text,
                                             d.quote("reason") or "", gdata)
+    reviews = reviews_from_files(root)
+    reviewed = {}
+    for rv in reviews:
+        if rv["original"]:
+            reviewed.setdefault(rv["original"]["url"], []).append({"title": rv["title"], "url": rv["url"], "stage": rv["stage"],
+                                                                 "outcome": rv["outcome"], "published": rv["published"]})
     report = {
         "generated": today.isoformat(),
         "index": index_summary,
@@ -190,7 +221,9 @@ def build(root="data", out="docs/report.json", today: date | None = None):
             "points": r["decision"].points, "stated_total": r["decision"].stated_total,
             "gold": r["gold"], "problems": r["decision"].problems,
             "guideline": gfor[r["url"]],
+            "review": reviewed.get(r["url"], []),
         } for r in sorted(recs, key=lambda r: r["date"], reverse=True)],
+        "reviews": {"rule": review.RULE, "summary": review.summary(reviews), "items": reviews},
         "spread": consistency.spread(recs),
         "guidelines": {"sources": gdata["seasons"], "about": gdata["about"],
                        "summary": guidelines.summary([{"season": r["season"], "guideline": gfor[r["url"]]} for r in recs])},

@@ -29,7 +29,8 @@ On the site you can:
 | Piece | What it does |
 |---|---|
 | `sr/decision.py` | Reads the FIA's labelled table (No / Driver, Competitor, Time, Session, Fact, Infringement, Decision, Reason), taking labels only at the table's left edge and in order. Every field keeps its exact character span in the source text, which is saved. A missing field stays missing; unfamiliar wording is flagged, never guessed. |
-| `sr/titles.py` | Reads document titles (summons, decision, infringement; cars; "Corrected"). Titles route documents; only the PDF decides. |
+| `sr/titles.py` | Reads document titles (summons, decision, infringement, Right of Review; cars; "Corrected"). Titles route documents; only the PDF decides. A review is never read as a new decision on the incident. |
+| `sr/review.py` | Right of Review (ISC Article 14): links each review document to the decision it is about (the document number the review names, or the only earlier decision for that car at that event; otherwise it lists candidates instead of guessing), measures the hours from the decision, and reads the outcome from the review's own text: no new element, new element and the decision changed, new element and it stands, or can't tell. The rule (96 hours from the end of the competition, at most 24 more; 14 days before 2024; a deposit) is shown with its sources. "No new element" says nothing about whether the original decision was right. |
 | `sr/guidelines.py` | Places each decision against `data/guidelines.json`: the Penalty Guidelines rows for the register's offences, with the printed wording, the page, the baseline and the listed options per session. One article can cover several offences (2 b) forcing off or impeding; 2 c) advantage, re-joining or track limits; 2 e) several), so the row is picked by the decision's own wording, and a guess is labelled as one. "No penalty" is not compared: it usually means no one was found wholly to blame. |
 | `sr/points.py` | The penalty-points clock: points count for 12 months, 12 means a one-race ban. Checks each printed "(total of N …)" against the register's own history. |
 | `sr/register.py` | Append-only, hash-chained, file-locked record of every PDF fetched. A replaced document is recorded with both hashes (on republish, or every time with `--refresh`); an edited line is found by `verify()`; the head hash goes into the published report so a cut-off end can be spotted. |
@@ -43,7 +44,7 @@ On the site you can:
 ## Run it
 
 ```bash
-bash scripts/test.sh             # 63 tests; the PDF test needs pdftotext (brew install poppler)
+bash scripts/test.sh             # 71 tests; the PDF test needs pdftotext (brew install poppler)
 bash scripts/update.sh           # fetch 2025 and 2026 from fia.com, read decisions, rebuild, test (20-30 min the first time)
 python3 -m http.server -d docs   # view the site at http://localhost:8000
 ```

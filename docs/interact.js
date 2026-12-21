@@ -193,6 +193,19 @@
     show();
   }
 
+  // A Right of Review (ISC Article 14) on this decision: what the stewards decided, from the review's own text.
+  // "No new element" says nothing about whether the original decision was right.
+  function reviewRow(rv) {
+    if (!rv || !rv.length) return null;
+    const words = { "no new element": "petition dismissed: no significant and relevant new element (this says nothing about the original decision)",
+      "new element, decision changed": "a significant and relevant new element was found, and the decision was changed",
+      "new element, decision stands": "a significant and relevant new element was found, and the decision stands",
+      "can't tell": "outcome not read yet" };
+    const parts = rv.map((x) => x.stage === "summons" ? "summons to a review hearing" : (words[x.outcome] || "review document"));
+    return el("div", {}, el("dt", { text: "Right of Review" }), el("dd", { class: "plain", text: parts.join("; ") + "." }),
+      ...rv.map((x) => pdf(x.url, "Open the review document ↗")));
+  }
+
   // The FIA's Penalty Guidelines next to the decision. Never a verdict: the guidelines have no regulatory value.
   function guideRow(g, season) {
     if (!g || !g.row) return null;
@@ -270,6 +283,7 @@
           row("Reason (excerpt)", d.reason),
           row("Penalty points", d.points ? `${d.points}${d.stated_total != null ? ` (FIA printed total: ${d.stated_total})` : ""}` : "None", true),
           guideRow(d.guideline, d.season),
+          reviewRow(d.review),
           d.problems && d.problems.length ? row("Flagged by the parser", d.problems.join("; "), true) : null),
         P ? el("div", { class: "prec-in" }, el("p", { class: "label bare", text: "Earlier decisions like this one" }),
           precedentList(P.find(ix(r), d, { k: 3, earlierOnly: true }), d.article, "No earlier decision in the register is close to this one.")) : null,

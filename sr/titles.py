@@ -12,6 +12,10 @@ import re
 from dataclasses import dataclass
 
 KINDS = ("summons", "decision", "infringement", "offence")
+# A Right of Review (ISC Article 14) petition, its summons or its decision. Checked before the other kinds: its
+# title usually also says 'Decision' or 'Summons', and it must never be read as a new decision on the incident.
+_REVIEW = re.compile(r"right of review|petition (?:for|to) (?:a )?review|request (?:for|of) (?:a )?(?:right of )?review|"
+                     r"review (?:hearing|request|petition)|\breview of (?:the )?decision", re.I)
 
 
 @dataclass
@@ -22,7 +26,7 @@ class Title:
     team: str | None
     subject: str             # the offence wording as printed
     corrected: bool
-    session: str | None      # Race | Sprint | Qualifying | ... when the title says so
+    session: str | None      # Race | Sprint | Qualifying | ... when the title says so (for a review: summons | decision | other)
 
 
 _DOC = re.compile(r"^\s*doc\s*(\d+)\s*[-–]\s*", re.I)
@@ -39,6 +43,11 @@ def parse_title(t: str) -> Title:
     rest_nc = re.sub(r"\(?\s*corrected\s*\)?\s*[-–]?\s*", "", rest, flags=re.I).strip(" -–")
     parts = [p.strip() for p in re.split(r"\s+[-–]\s+", rest_nc) if p.strip()]
     kind, session = "other", None
+    if _REVIEW.search(rest_nc):
+        cars = [int(c) for c in re.findall(r"\bcars?\s+(\d{1,2})\b", rest_nc, re.I)]
+        cars += [int(c) for c in re.findall(r"\bcars?\s+\d{1,2}\s*(?:&|and)\s*(\d{1,2})\b", rest_nc, re.I)]
+        stage = "summons" if re.search(r"summons", rest_nc, re.I) else "decision" if re.search(r"decision", rest_nc, re.I) else "other"
+        return Title(doc, "review", cars, None, rest_nc, corrected, stage)
     # The kind is in the first part ('Infringement', 'Sprint Infringement'), or
     # in the second when a session comes first ('Corrected Race - Infringement').
     for i, part in enumerate(parts[:2]):
